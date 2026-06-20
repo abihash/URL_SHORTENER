@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Shortener</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #f5f7fb;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 16px 40px rgba(23, 38, 67, 0.12);
+        padding: 32px;
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 28px;
+      }
+
+      input,
+      button {
+        width: 100%;
+        padding: 14px 16px;
+        margin-top: 12px;
+        border-radius: 8px;
+        border: 1px solid #d7dce3;
+        font-size: 16px;
+      }
+
+      button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+
+      .result,
+      .error {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 10px;
+      }
+
+      .result {
+        background: #eef4ff;
+        border: 1px solid #c7d7ff;
+      }
+
+      .error {
+        background: #ffe9e9;
+        border: 1px solid #ffb8b8;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>URL Shortener</h1>
+      <p>Paste a long URL below and get a shortened link.</p>
+      <input id="originalUrl" placeholder="https://example.com/very/long/link" />
+      <button id="shortenBtn">Shorten URL</button>
+      <div id="message"></div>
+    </div>
+    <script>
+      const originalUrlInput = document.getElementById("originalUrl");
+      const shortenBtn = document.getElementById("shortenBtn");
+      const message = document.getElementById("message");
+
+      shortenBtn.addEventListener("click", async () => {
+        message.innerHTML = "";
+        const originalUrl = originalUrlInput.value.trim();
+
+        if (!originalUrl) {
+          message.innerHTML = `<div class="error">Please enter a URL.</div>`;
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/url/shorten", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ originalUrl }),
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            message.innerHTML = `<div class="error">${data.message || "Unable to shorten URL"}</div>`;
+            return;
+          }
+
+          message.innerHTML = `<div class="result"><strong>Short URL:</strong> <a href="${data.shortUrl}" target="_blank">${data.shortUrl}</a><br /><strong>Original URL:</strong> ${data.originalUrl}<br /><strong>Clicks:</strong> ${data.clicks}</div>`;
+        } catch (error) {
+          message.innerHTML = `<div class="error">Server error. Try again later.</div>`;
+        }
+      });
+    </script>
+  </body>
+</html>
